@@ -1,6 +1,6 @@
-# Bộ nhân mul16 – <Họ tên>, <MSSV>
+# Bộ nhân mul16 – *Le Hong An*, 7748240350
 
-Repo `lab5-<MSSV>`: Lab 5 (testbench cho mul16), độc lập với các lab trước. Đặc tả: `doc/dac-ta.md`.
+Repo `lab5-<Le Hong An>`: Lab 5 (testbench cho mul16), độc lập với các lab trước. Đặc tả: `doc/dac-ta.md`.
 
 | Thư mục | Nội dung |
 |---|---|
