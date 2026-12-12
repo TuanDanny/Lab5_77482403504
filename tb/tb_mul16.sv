@@ -1,3 +1,4 @@
+
 `timescale 1ns/1ps
 // =============================================================
 // Testbench Lab 5 cho mul16: driver, scoreboard, backpressure, giao thuc A1-A4, do phu.
@@ -31,17 +32,17 @@ module tb_mul16;
     // ---------- Driver ----------
     // Dat a, b, req_valid = 1 roi giu nguyen den canh len co req_ready = 1.
     task automatic gui(input logic [W-1:0] x, input logic [W-1:0] y);
-        a = x;
-        b = y;
-        req_valid = 1'b1;
-        @(posedge clk);
-        while (!req_ready) @(posedge clk); // giu a, b, req_valid den canh co req_ready = 1
-        #1;
-        req_valid = 1'b0;
-        r = $urandom;
-        a = r[15:0];                       // du lieu rac khi req_valid = 0
-        b = r[31:16];
-        n_gui = n_gui + 1;
+	a = x;
+	b = y;
+	req_valid = 1'b1;
+	@(posedge clk);
+	while (!req_ready) @(posedge clk);
+	#1;
+	req_valid = 1'b0;
+	r = $urandom;
+	a = r[15:0];
+	b = r[31:16];
+	n_gui = n_gui + 1;
     endtask
 
     task automatic nghi(input int k);
@@ -51,10 +52,11 @@ module tb_mul16;
 
     // ---------- Backpressure ----------
     int unsigned r_bp;
-    always @(negedge clk) begin
-        r_bp = $urandom;
-        resp_ready = (r_bp[1:0] != 2'b00);   // 3/4 so chu ky san sang
-    end
+	always @(negedge clk) begin 
+		r_bp = $urandom;
+		resp_ready = (r_bp[1:0] != 2'b00);
+		
+	end
 
     // ---------- Scoreboard, kiem tra giao thuc, do phu ----------
     logic [2*W-1:0] exp_q [0:MAXQ-1];   // hang doi vong: ket qua mong doi
@@ -67,24 +69,24 @@ module tb_mul16;
     int             cho = 0;           // so chu ky da cho
     int             cov_bp = 0, cov_cho = 0, cov_b15 = 0, cov_zero = 0, cov_max = 0;
 
-    always @(posedge clk) begin
-        if (!rst) begin
-            // A4
+	always @(posedge clk) begin
+		if(!rst) begin 
+            // A4: ngay sau reset phai o IDLE (req_ready = 1, resp_valid = 0)
             if (rst_truoc && !(req_ready && !resp_valid)) begin
                 errors = errors + 1;
                 if (errors <= 10) $display("LOI A4 t=%0t: sau reset phai co req_ready = 1, resp_valid = 0", $time);
             end
-            // A1
+            // A1: dang bi backpressure phai giu nguyen resp_valid = 1 va p
             if (giu_truoc && !(resp_valid && p == p_truoc)) begin
                 errors = errors + 1;
                 if (errors <= 10) $display("LOI A1 t=%0t: dang bi giu ma resp_valid=%b, p=0x%h (canh truoc p=0x%h)", $time, resp_valid, p, p_truoc);
             end
-            // A2
+            // A2: req_ready (IDLE) va resp_valid (DONE) khong bao gio cung bang 1
             if (req_ready && resp_valid) begin
                 errors = errors + 1;
                 if (errors <= 10) $display("LOI A2 t=%0t: req_ready va resp_valid cung bang 1", $time);
             end
-            // A3
+            // A3: do tre tu luc nhan yeu cau den khi resp_valid = 1 phai dung W = 16 chu ky
             if (dang_tinh) begin
                 if (resp_valid) begin
                     if (cho != W) begin
@@ -96,37 +98,37 @@ module tb_mul16;
                     cho = cho + 1;
                 end
             end
+
             if (resp_valid && !resp_ready) cov_bp = cov_bp + 1;
             if (req_valid && !req_ready)   cov_cho = cov_cho + 1;
-            // nhan ket qua
-            if (resp_valid && resp_ready) begin
-                if (rd == wr) begin
-                    errors = errors + 1;
-                    if (errors <= 10) $display("LOI t=%0t: ket qua thua p=0x%h", $time, p);
-                end else begin
-                    if (p !== exp_q[rd % MAXQ]) begin
-                        errors = errors + 1;
-                        if (errors <= 10) $display("LOI t=%0t: ket qua thu %0d p=0x%h, mong doi 0x%h", $time, rd + 1, p, exp_q[rd % MAXQ]);
-                    end
-                    rd = rd + 1;
-                end
-                n_nhan = n_nhan + 1;
-            end
-            // nhan yeu cau
-            if (req_valid && req_ready) begin
-                exp_q[wr % MAXQ] = {{W{1'b0}}, a} * {{W{1'b0}}, b};
-                wr = wr + 1;
+
+			if (resp_valid && resp_ready) begin
+				if (rd == wr ) begin 
+					errors = errors + 1;
+					if ( errors <= 10 ) $display ("LOI t=%0t: ket qua thua p=0x%h", $time , p);
+				end else begin
+					if (p !== exp_q[rd % MAXQ]) begin
+						errors = errors + 1;
+						if ( errors <= 10 ) $display ("LOI t=%0t: ket qua thu %0d p=0x%h, mong doi 0x%h" , $time , rd + 1 , p, exp_q[rd % MAXQ]);
+					end
+					rd = rd + 1;
+				end
+				n_nhan = n_nhan + 1;
+			end
+			if ( req_valid && req_ready) begin 
+				exp_q[wr % MAXQ] = {{W{1'b0}}, a } * {{W{1'b0}}, b };
+				wr = wr + 1;
                 cho = 0;
                 dang_tinh = 1'b1;
                 if (b[W-1])                           cov_b15  = cov_b15 + 1;
                 if (a == '0 || b == '0)               cov_zero = cov_zero + 1;
                 if (a == {W{1'b1}} && b == {W{1'b1}}) cov_max  = cov_max + 1;
-            end
+			end
             giu_truoc = resp_valid && !resp_ready;
             p_truoc = p;
-        end
+		end
         rst_truoc = rst;
-    end
+	end
 
     // ---------- Chuong trinh chinh ----------
     int t;
