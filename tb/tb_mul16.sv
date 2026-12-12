@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 // =============================================================
-// Testbench Lab 5 cho mul16 - KHUNG. Sinh vien viet cac phan TODO
+// Testbench Lab 5 cho mul16: driver, scoreboard, backpressure, giao thuc A1-A4, do phu.
 // theo tung buoc cua tai lieu Lab 5. Chay: make sim TB_TOP=tb_mul16
 // =============================================================
 module tb_mul16;
@@ -127,8 +127,6 @@ module tb_mul16;
         end
         rst_truoc = rst;
     end
-    // TODO (buoc 4): kiem tra giao thuc A1-A4 (trong cung khoi always)
-    // TODO (buoc 5): dem do phu (trong cung khoi always)
 
     // ---------- Chuong trinh chinh ----------
     int t;
