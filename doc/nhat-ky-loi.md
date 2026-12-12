@@ -12,11 +12,13 @@
 
 | Ban | Smoke test (make bug N=..) | tb_mul16 (make bug N=.. TB_TOP=tb_mul16) |
 |-----|--------------------------------|------------------------------------------|
-| 1   |                                |                                          |
-| 2   |                                |                                          |
-| 3   |                                |                                          |
-| 4   |                                |                                          |
-| 5   |                                |                                          |
+| 1   | PASS (206/206)                 |                                          |
+| 2   | PASS (206/206)                 |                                          |
+| 3   | FAIL                           |                                          |
+| 4   | FAIL                           |                                          |
+| 5   | PASS (206/206)                 |                                          |
+
+Smoke test khong bao gio thu: backpressure (`resp_ready` luon bang 1), gui yeu cau khi bo nhan dang ban (`req_valid = 1` khi `req_ready = 0`), doi `a`/`b` ngay sau khi gui, va kiem tra giao thuc/do tre tung chu ky.
 
 ## Ban 1
 
